@@ -184,7 +184,7 @@ Terrain:
   m_StaticShadowCaster: 0
   m_IgnoreQualitySettings: 0
   m_ReflectionProbeUsage: 1
-  m_MaterialTemplate: {fileID: 2100000, guid: 594ea882c5a793440b60ff72d896021e, type: 2}
+  m_MaterialTemplate: {fileID: 2100000, guid: d74a132908384f346a936e5308a28814, type: 2}
   m_BakeLightProbesForTrees: 1
   m_PreserveTreePrototypeLayers: 0
   m_DeringLightProbesForTrees: 1
@@ -343,8 +343,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 393009221}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.24961242, y: -0.014528715, z: 0.0037443521, w: 0.9682296}
-  m_LocalPosition: {x: 16.498583, y: 4.5808105, z: 0.6436863}
+  m_LocalRotation: {x: 0.022162559, y: -0.04674638, z: -0.0010312285, w: -0.9986604}
+  m_LocalPosition: {x: 41.307274, y: 0.08658584, z: 26.862478}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
