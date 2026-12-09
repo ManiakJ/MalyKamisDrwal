@@ -5,8 +5,9 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 public class PlayerMovement : MonoBehaviour
 {
-    public float PlayerSpeed = 2f;
-    public float FallLimit = -5f;
+
+     public float FallLimit = -1f;
+    public float PlayerSpeed = 10f;
     private float StaminaAmmount = 100;
     private float StaminaMax = 100;
     private bool Sprint = false;
@@ -14,16 +15,15 @@ public class PlayerMovement : MonoBehaviour
     private bool StopRegeneration = false;
     private bool AttackPouse = false;
 
-    public AudioSource FootstepsAudio;
     private Vector3 StartPosition;
-    private Rigidbody rb;
+ 
 
     public Image StaminaBar;
 
     private void Start()
     {
         StartPosition = transform.position;
-        rb = GetComponent<Rigidbody>();
+        Debug.Log ("Ustanowiono pozycję startową gracza na: " + StartPosition); 
 
     }
 
@@ -33,8 +33,6 @@ public class PlayerMovement : MonoBehaviour
         if (Keyboard.current == null) return;
         float horizontal = 0f;
         float vertical = 0f;
-
- 
         // WSAD
         if (Keyboard.current.aKey.isPressed)
             horizontal = -1f;
@@ -44,20 +42,22 @@ public class PlayerMovement : MonoBehaviour
             vertical = 1f;
         if (Keyboard.current.sKey.isPressed)
             vertical = -1f;
+
+
         // Przyspieszanie 
         if (Keyboard.current.leftShiftKey.wasPressedThisFrame)
         {
 
             Debug.Log("x" + horizontal);
             Debug.Log("y" + vertical);
-            if (horizontal != 0 || vertical != 0) { 
+           // if (horizontal != 0 || vertical != 0) { 
             Sprint = true;
             StopRegeneration = true;
             if (StopRegeneration)
             {
                 StartCoroutine(stamina());
             }
-        }
+       // }
 
         }
         //przywrócenie normalnej prędkości
@@ -90,47 +90,19 @@ public class PlayerMovement : MonoBehaviour
 
             
         }
-        //obliczanie kierunku i przesuniecia
-        Vector3 movement = new Vector3(horizontal, 0f, vertical);
-        transform.Translate(movement.normalized * PlayerSpeed * Time.deltaTime, Space.Self);
 
         if (transform.position.y < FallLimit)
         {
             Respawn();
         }
-        if (FootstepsAudio != null)
-        {
 
-            if (movement.magnitude > 0f)
-            {
-                if (!FootstepsAudio.isPlaying)
-                    FootstepsAudio.Play();
-            }
-            else
-            {
-                if (FootstepsAudio.isPlaying)
-                    FootstepsAudio.Stop();
-            }
-        }
     }
-    void Respawn()
+   void Respawn()
     {
-        if (FootstepsAudio != null)
-        {
-            FootstepsAudio.Stop();
-        }
-        if (rb != null)
-        {
-            rb.linearVelocity = Vector3.zero;
-            rb.angularVelocity = Vector3.zero;
-            rb.position = StartPosition;
-        }
-        else
-        {
-            transform.position = StartPosition;
-        }
+        transform.position = StartPosition;
+
         Debug.Log("Respawn");
-    }
+    }  
     IEnumerator stamina()
     {
 
