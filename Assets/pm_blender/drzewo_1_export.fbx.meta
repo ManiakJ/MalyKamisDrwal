@@ -3,7 +3,17 @@ guid: 2288b031658496041b08d6410bb40dac
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: korona
+    second: {fileID: 2100000, guid: acce7e3f63a8e8049a2ba830b12680cd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: pien
+    second: {fileID: 2100000, guid: f0231817cfa67db478783d6e3d4f209a, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -31,12 +41,12 @@ ModelImporter:
     extraExposedTransformPaths: []
     extraUserProperties: []
     clipAnimations: []
-    isReadable: 0
+    isReadable: 1
   meshes:
     lODScreenPercentages: []
     globalScale: 1
     meshCompression: 0
-    addColliders: 0
+    addColliders: 1
     useSRGBMaterialColor: 1
     sortHierarchyByName: 1
     preBakeConvexCollisionMesh: 0
