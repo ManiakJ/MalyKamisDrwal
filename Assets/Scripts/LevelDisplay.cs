@@ -10,14 +10,9 @@ public class LevelDisplay : MonoBehaviour
     {
         string sceneName = SceneManager.GetActiveScene().name;
 
-        if (sceneName == "LevelNokron")
-        {
-            levelText.text = "Poziom Nokron";
-        }
-        else if(sceneName=="Test scene")
-        {
-            levelText.text = "Poziom: Test";
-        }
+        
+            levelText.text = "Poziom:"+sceneName;
+       
     }
 
    
