@@ -3,61 +3,49 @@ using UnityEngine;
 using System.Collections;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
-public class PlayerMovement : MonoBehaviour
+using StarterAssets;
+public class StaminaSystem : MonoBehaviour
 {
-    public float PlayerSpeed = 2f;
-    public float FallLimit = -5f;
+
+
+    public float PlayerSpeed = 10f;
     private float StaminaAmmount = 100;
     private float StaminaMax = 100;
     private bool Sprint = false;
     private bool Mouse = false;
+    private bool Space = false;
     private bool StopRegeneration = false;
-    private bool AttackPouse = false;
+    private bool RegenerationPause = false;
+    private StarterAssetsInputs inputs;
+    private CharacterController characterController;
 
-    public AudioSource FootstepsAudio;
-    private Vector3 StartPosition;
-    private Rigidbody rb;
+ 
 
     public Image StaminaBar;
 
     private void Start()
     {
-        StartPosition = transform.position;
-        rb = GetComponent<Rigidbody>();
+
+        inputs = GetComponent<StarterAssetsInputs>();
+        characterController = GetComponent<CharacterController>();
 
     }
 
 
     void Update()
     {
-        if (Keyboard.current == null) return;
-        float horizontal = 0f;
-        float vertical = 0f;
 
- 
-        // WSAD
-        if (Keyboard.current.aKey.isPressed)
-            horizontal = -1f;
-        if (Keyboard.current.dKey.isPressed)
-            horizontal = 1f;
-        if (Keyboard.current.wKey.isPressed)
-            vertical = 1f;
-        if (Keyboard.current.sKey.isPressed)
-            vertical = -1f;
+
         // Przyspieszanie 
         if (Keyboard.current.leftShiftKey.wasPressedThisFrame)
         {
 
-            Debug.Log("x" + horizontal);
-            Debug.Log("y" + vertical);
-            if (horizontal != 0 || vertical != 0) { 
             Sprint = true;
             StopRegeneration = true;
             if (StopRegeneration)
             {
                 StartCoroutine(stamina());
             }
-        }
 
         }
         //przywrócenie normalnej prędkości
@@ -74,7 +62,7 @@ public class PlayerMovement : MonoBehaviour
             StopRegeneration = true;
             if (StopRegeneration)
             {
-                AttackPouse = true;
+                RegenerationPause = true;
                 StartCoroutine(stamina());
             }
         }
@@ -90,54 +78,46 @@ public class PlayerMovement : MonoBehaviour
 
             
         }
-        //obliczanie kierunku i przesuniecia
-        Vector3 movement = new Vector3(horizontal, 0f, vertical);
-        transform.Translate(movement.normalized * PlayerSpeed * Time.deltaTime, Space.Self);
-
-        if (transform.position.y < FallLimit)
+        //obsługa skosku
+        if (StaminaAmmount > 20)
         {
-            Respawn();
-        }
-        if (FootstepsAudio != null)
-        {
-
-            if (movement.magnitude > 0f)
+            if (Keyboard.current.spaceKey.wasPressedThisFrame)
             {
-                if (!FootstepsAudio.isPlaying)
-                    FootstepsAudio.Play();
-            }
-            else
-            {
-                if (FootstepsAudio.isPlaying)
-                    FootstepsAudio.Stop();
+                Space = true;
+                StopRegeneration = true;
+                if (StopRegeneration)
+                {
+                    RegenerationPause = true;
+                    StartCoroutine(stamina());
+                }
             }
         }
+            if (Keyboard.current.spaceKey.wasReleasedThisFrame)
+            {
+                Space = false;
+                StopRegeneration = false;
+                if (!StopRegeneration)
+                {
+                    StartCoroutine(StaminaRecovery(true));
+                }
+            }
+        
+
+
+        if (inputs != null)
+        {
+            if (StaminaAmmount <= 0) inputs.sprint = false;
+            if (StaminaAmmount < 20) inputs.jump = false;
+        }
     }
-    void Respawn()
-    {
-        if (FootstepsAudio != null)
-        {
-            FootstepsAudio.Stop();
-        }
-        if (rb != null)
-        {
-            rb.linearVelocity = Vector3.zero;
-            rb.angularVelocity = Vector3.zero;
-            rb.position = StartPosition;
-        }
-        else
-        {
-            transform.position = StartPosition;
-        }
-        Debug.Log("Respawn");
-    }
+
     IEnumerator stamina()
     {
-
-        if (Sprint == true || Mouse == true)
+        if (Sprint == true || Mouse == true || Space == true)
         {
-            while (StaminaAmmount > 0 && (Sprint == true || Mouse == true))
+            while (StaminaAmmount > 0 && (Sprint == true || Mouse == true || Space == true))
             {
+
                 Debug.Log("ilosc" + StaminaAmmount);
                 if (Sprint)
                 {
@@ -146,18 +126,37 @@ public class PlayerMovement : MonoBehaviour
                     StaminaBar.fillAmount = StaminaAmmount / StaminaMax;
                     Debug.Log("ilosc" + StaminaAmmount);
                 }
-                if (Mouse == true && StaminaAmmount > 20 )
+                if (Mouse == true && StaminaAmmount >= 20)
                 {
                     StaminaAmmount = StaminaAmmount - 20;
-                    StaminaBar.fillAmount = StaminaAmmount / StaminaMax; 
+                    StaminaBar.fillAmount = StaminaAmmount / StaminaMax;
                     Debug.Log("ilość po uderzeniu" + StaminaAmmount);
+                }
+                if (Space == true && StaminaAmmount >= 20)
+                {
+                    StaminaAmmount = StaminaAmmount - 20;
+                    StaminaBar.fillAmount = StaminaAmmount / StaminaMax;
+                    Space = false; // zerujemy od razu, żeby trzymanie Spacji nie zabierało staminy w powietrzu
+                    Debug.Log("ilość po skoku" + StaminaAmmount);
                 }
                 yield return new WaitForSeconds(0.1f);
             }
         }
 
-            PlayerSpeed = 2f;
-        
+        PlayerSpeed = 2f;
+
+        if (inputs != null)
+        {
+            if (StaminaAmmount <= 0) inputs.sprint = false;
+            if (StaminaAmmount < 20) inputs.jump = false;
+        }
+
+        // Jeśli gracz tylko skoczył (nie biegnie i nie atakuje), odpal regenerację
+        if (!Sprint && !Mouse)
+        {
+            StopRegeneration = false;
+            StartCoroutine(StaminaRecovery(false));
+        }
     }
     IEnumerator StaminaRecovery(bool Attack) // pętla sie wykonuje nawet jak w międzyczasie kliknę lewym przyciskiem myszy
     {
@@ -166,12 +165,11 @@ public class PlayerMovement : MonoBehaviour
             Debug.Log("Po uderzeniu");
             yield return new WaitForSeconds(5f);
             Attack = false;
-            AttackPouse = false;
+            RegenerationPause = false;
         }
 
-       // if (sprint == false && attack == false)
-       // {
-            while (StaminaAmmount < 100 && Sprint == false && Mouse == false && AttackPouse == false) 
+
+            while (StaminaAmmount < 100 && Sprint == false && Mouse == false && RegenerationPause == false) 
             {
                 Debug.Log("Odnawianie");
                 Debug.Log("ilosc" + StaminaAmmount);
@@ -180,7 +178,7 @@ public class PlayerMovement : MonoBehaviour
             StaminaBar.fillAmount =  + StaminaAmmount/StaminaMax;
                 yield return new WaitForSeconds(0.1f);
             }
-       // }
+
         
     }
 }
