@@ -1,10 +1,11 @@
 using System;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class NewMonoBehaviourScript : MonoBehaviour
 {
-    private GameObject[] Drewnoitem;
-
+    private GameObject drewnoItem;
+    
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Siekiera"))
@@ -17,14 +18,38 @@ public class NewMonoBehaviourScript : MonoBehaviour
 
     void FizykaDrewnoItem()
     {
-        Drewnoitem = GameObject.FindGameObjectsWithTag("DrewnoItem");
-        
-        if (gameObject.activeSelf == false)
+        Transform drewno = transform.parent.Find("DrewnoItemy");
+        Debug.Log(drewno.childCount);
+
+        for (int i = 0; i < drewno.childCount; i++)
         {
-            foreach (var Drewno in Drewnoitem)
+            if (gameObject.activeSelf == false)
             {
-                Drewno.AddComponent<Rigidbody>();
-            }       
+                drewno.transform.parent.Find("DrewnoItemy").GetChild(i).AddComponent<Rigidbody>();
+                Debug.Log("drewno" + i);
+            }
         }
+
     }
 }
+
+
+
+
+/*
+
+Transform drewnoitemy = transform.Find("DrewnoItemy");
+
+       for (int i = 0; i < drewnoitemy.childCount; i++)
+       {
+           GameObject gowno = drewnoitemy.GetChild(i).gameObject;
+
+           if (gameObject.activeSelf == false)
+           {
+               gowno.AddComponent<Rigidbody>();
+           }
+       }
+       
+   }
+
+*/
