@@ -1,6 +1,10 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/Editor.meta
 guid: 1d13678f9720043ae9062d5ae7cff2ec
 folderAsset: yes
+========
+guid: d4c9f9c32f1fa7643b5abd05f7fcbcfe
+>>>>>>>> master:Assets/Scenes/LevelNokron.unity.meta
 DefaultImporter:
   externalObjects: {}
   userData: 
